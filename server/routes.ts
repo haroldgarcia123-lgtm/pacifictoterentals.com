@@ -4,6 +4,7 @@ import { execSync } from "child_process";
 import { storage } from "./storage";
 import { insertOrderSchema } from "@shared/schema";
 import type { Order } from "@shared/schema";
+import { calculateOrderTotal, findPackage } from "@shared/pricing";
 
 function sendOrderNotification(order: Order) {
   try {
@@ -60,7 +61,24 @@ export async function registerRoutes(server: Server, app: Express) {
       if (!parsed.success) {
         return res.status(400).json({ error: "Invalid order data", details: parsed.error.issues });
       }
-      const order = storage.createOrder(parsed.data);
+      // Compute the total from the approved menu rather than trusting the client's total.
+      const data = { ...parsed.data };
+      const menuTotal = calculateOrderTotal(data);
+      const menuPackage = findPackage(data.packageName);
+      if (menuTotal !== null && menuPackage) {
+        if (data.totalPrice !== menuTotal) {
+          console.warn(
+            `Order total from client ($${data.totalPrice}) differs from menu total ($${menuTotal}) for ${data.packageName}; using menu total.`,
+          );
+        }
+        data.totalPrice = menuTotal;
+        data.packagePrice = menuPackage.price;
+      } else {
+        return res.status(400).json({
+          error: `Unknown package "${data.packageName}". Please choose a package from the current menu.`,
+        });
+      }
+      const order = storage.createOrder(data);
       // Send email notification (non-blocking)
       setTimeout(() => sendOrderNotification(order), 100);
       return res.status(201).json(order);

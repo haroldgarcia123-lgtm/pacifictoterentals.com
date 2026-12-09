@@ -1,9 +1,19 @@
 import {
+  PACKAGES,
+  EXTRA_TOTE_PRICE,
+  XL_OVER_60_TOTE_PRICE,
+  LOST_TOTE_FEE,
+  REALTOR_DECLUTTER,
+} from "@shared/pricing";
+import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+
+const list = (pick: (pkg: (typeof PACKAGES)[number]) => number) =>
+  PACKAGES.map((pkg) => `${pkg.name} $${pick(pkg)}`).join(", ");
 
 const faqs = [
   {
@@ -14,7 +24,7 @@ const faqs = [
   {
     question: "How many totes do I need?",
     answer:
-      "It depends on your home size. Studio/1BR: 20 totes (15 standard + 5 heavy-duty). 2 Bedroom: 40 totes (30 standard + 10 heavy-duty). 3 Bedroom: 55 totes (40 standard + 15 heavy-duty). 4-5 Bedroom: 75-100 totes. If you're unsure, we recommend going one size up.",
+      "It depends on your home size. Small: 15 totes (10 standard + 5 heavy-duty). Medium: 30 totes (20 standard + 10 heavy-duty). Large: 45 totes (30 standard + 15 heavy-duty). XL: 60 totes (40 standard + 20 heavy-duty). If you're unsure, we recommend going one size up.",
   },
   {
     question: "Do I need to clean the totes?",
@@ -22,9 +32,24 @@ const faqs = [
       "No — we sanitize every single tote between rentals. Just pack, move, and leave the rest to us.",
   },
   {
+    question: "How much does a rental cost?",
+    answer:
+      `Two-week rentals: ${list((p) => p.price)}. One-week rentals: ${list((p) => p.oneWeekPrice)}. Extra totes are $${EXTRA_TOTE_PRICE} each (XL: $${XL_OVER_60_TOTE_PRICE} per tote over 60). Every package includes a dolly plus delivery and pickup.`,
+  },
+  {
     question: "What if I need more time?",
     answer:
-      "You can extend to a 4-week rental for just 50% more — Studio $224, 2BR $344, 3BR $449, 4-5BR $599-$749. Select the extended rental add-on when booking, or contact us during your rental period.",
+      `You can add extra weeks to your rental — ${list((p) => p.extraWeekPrice)} per extra week. Select the extended rental add-on when booking, or contact us during your rental period.`,
+  },
+  {
+    question: "What if a tote is lost or not returned?",
+    answer:
+      `Lost or unreturned totes are $${LOST_TOTE_FEE} each.`,
+  },
+  {
+    question: "Do you have a package for realtors?",
+    answer:
+      `${REALTOR_DECLUTTER.name}: ${REALTOR_DECLUTTER.totes} totes for ${REALTOR_DECLUTTER.weeks} weeks, $${REALTOR_DECLUTTER.price}.`,
   },
   {
     question: "What areas do you deliver to?",

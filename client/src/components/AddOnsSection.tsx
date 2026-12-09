@@ -1,5 +1,10 @@
 import type { PackageSelection } from "@/pages/home";
 import { Droplets, Calendar } from "lucide-react";
+import {
+  extendedRentalSurcharge,
+  findPackage,
+  VACUUM_SEAL_BAGS_PRICE,
+} from "@shared/pricing";
 
 interface Props {
   selectedPackage: PackageSelection | null;
@@ -16,9 +21,9 @@ export default function AddOnsSection({
   extendedRental,
   setExtendedRental,
 }: Props) {
-  const extendedPrice = selectedPackage
-    ? Math.round(selectedPackage.price * 1.50 - selectedPackage.price)
-    : 0;
+  // 2 extra weeks at the package's approved extra-week rate
+  const extendedPrice = selectedPackage ? extendedRentalSurcharge(selectedPackage.name) : 0;
+  const extraWeekPrice = selectedPackage ? findPackage(selectedPackage.name)?.extraWeekPrice : undefined;
 
   const scrollToBooking = () => {
     document.getElementById("booking")?.scrollIntoView({ behavior: "smooth" });
@@ -26,8 +31,8 @@ export default function AddOnsSection({
 
   // Calculate total
   let total = selectedPackage?.price ?? 0;
-  if (vacuumSealBags) total += 39;
-  if (extendedRental && selectedPackage) total = Math.round(selectedPackage.price * 1.50) + (vacuumSealBags ? 39 : 0);
+  if (extendedRental && selectedPackage) total += extendedPrice;
+  if (vacuumSealBags) total += VACUUM_SEAL_BAGS_PRICE;
 
   return (
     <section id="add-ons" className="py-20 sm:py-28 bg-background">
@@ -70,7 +75,7 @@ export default function AddOnsSection({
               <div className="flex-1">
                 <div className="flex items-center justify-between">
                   <h3 className="font-semibold">Vacuum-Seal Bag Pack</h3>
-                  <span className="font-display text-lg text-[#DAA520]">+$39</span>
+                  <span className="font-display text-lg text-[#DAA520]">+${VACUUM_SEAL_BAGS_PRICE}</span>
                 </div>
                 <p className="text-sm text-muted-foreground mt-1">
                   6 jumbo bags + pump — Protect from Hawaii's humidity
@@ -111,7 +116,7 @@ export default function AddOnsSection({
                   <span className="font-display text-lg text-[#DAA520]">+${extendedPrice}</span>
                 </div>
                 <p className="text-sm text-muted-foreground mt-1">
-                  Double your rental time for just 50% more
+                  Add 2 extra weeks{extraWeekPrice ? ` at $${extraWeekPrice} per extra week` : ""}
                 </p>
               </div>
               <div className={`w-6 h-6 rounded border-2 flex items-center justify-center flex-shrink-0 mt-1 ${
@@ -136,7 +141,7 @@ export default function AddOnsSection({
                 {vacuumSealBags && (
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Vacuum-Seal Bag Pack</span>
-                    <span>$39</span>
+                    <span>${VACUUM_SEAL_BAGS_PRICE}</span>
                   </div>
                 )}
                 {extendedRental && (

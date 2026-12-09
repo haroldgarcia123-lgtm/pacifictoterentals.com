@@ -5,6 +5,7 @@ import { useToast } from "@/hooks/use-toast";
 import type { PackageSelection } from "@/pages/home";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import type { Order } from "@shared/schema";
+import { extendedRentalSurcharge, VACUUM_SEAL_BAGS_PRICE } from "@shared/pricing";
 
 interface Props {
   selectedPackage: PackageSelection | null;
@@ -43,9 +44,10 @@ export default function BookingForm({ selectedPackage, vacuumSealBags, extendedR
   // Calculate total
   let totalPrice = selectedPackage?.price ?? 0;
   if (extendedRental && selectedPackage) {
-    totalPrice = Math.round(selectedPackage.price * 1.50);
+    // 2 extra weeks at the package's approved extra-week rate
+    totalPrice += extendedRentalSurcharge(selectedPackage.name);
   }
-  if (vacuumSealBags) totalPrice += 39;
+  if (vacuumSealBags) totalPrice += VACUUM_SEAL_BAGS_PRICE;
 
   const mutation = useMutation({
     mutationFn: async () => {

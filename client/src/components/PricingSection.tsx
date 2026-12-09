@@ -1,43 +1,12 @@
 import type { PackageSelection } from "@/pages/home";
+import {
+  PACKAGES,
+  EXTRA_TOTE_PRICE,
+  XL_OVER_60_TOTE_PRICE,
+  LOST_TOTE_FEE,
+  REALTOR_DECLUTTER,
+} from "@shared/pricing";
 import { Check } from "lucide-react";
-
-interface Package {
-  name: string;
-  price: number;
-  totes: number;
-  description: string;
-  popular?: boolean;
-  priceRange?: string;
-}
-
-const packages: Package[] = [
-  {
-    name: "Studio / 1BR",
-    price: 149,
-    totes: 20,
-    description: "15 standard + 5 heavy-duty totes, dolly, 2-week rental",
-  },
-  {
-    name: "2 Bedroom",
-    price: 229,
-    totes: 40,
-    description: "30 standard + 10 heavy-duty totes, dolly, 2-week rental",
-    popular: true,
-  },
-  {
-    name: "3 Bedroom",
-    price: 299,
-    totes: 55,
-    description: "40 standard + 15 heavy-duty totes, dolly, 2-week rental",
-  },
-  {
-    name: "4-5 Bedroom",
-    price: 399,
-    totes: 75,
-    description: "55-75 standard + 20-25 heavy-duty totes, dolly, 2-week rental",
-    priceRange: "$399–$499",
-  },
-];
 
 interface Props {
   selectedPackage: PackageSelection | null;
@@ -56,12 +25,12 @@ export default function PricingSection({ selectedPackage, onSelectPackage }: Pro
             Choose Your Package
           </h2>
           <p className="text-muted-foreground max-w-lg mx-auto">
-            Every package includes a dolly and free delivery & pickup across Oahu. Extra totes available at $8 each.
+            Every package includes a dolly and free delivery & pickup across Oahu. Two-week rentals shown below.
           </p>
         </div>
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {packages.map((pkg) => {
+          {PACKAGES.map((pkg) => {
             const isSelected = selectedPackage?.name === pkg.name;
             return (
               <div
@@ -97,13 +66,8 @@ export default function PricingSection({ selectedPackage, onSelectPackage }: Pro
                 </div>
 
                 <div className="mb-4">
-                  {pkg.priceRange ? (
-                    <span className="font-display text-3xl">{pkg.priceRange}</span>
-                  ) : (
-                    <>
-                      <span className="font-display text-3xl">${pkg.price}</span>
-                    </>
-                  )}
+                  <span className="font-display text-3xl">${pkg.price}</span>
+                  <span className="text-sm text-muted-foreground ml-1">/ 2 weeks</span>
                 </div>
 
                 <p className="text-sm text-muted-foreground mb-6">
@@ -146,10 +110,31 @@ export default function PricingSection({ selectedPackage, onSelectPackage }: Pro
 
         <div className="text-center text-sm text-muted-foreground mt-8 space-y-1">
           <p>
-            Need more totes? Add extras at <span className="text-[#DAA520] font-semibold">$8/tote</span>.
+            One-week rental:{" "}
+            {PACKAGES.map((pkg, i) => (
+              <span key={pkg.name}>
+                {i > 0 && " · "}
+                <span className="text-foreground font-medium">{pkg.name} ${pkg.oneWeekPrice}</span>
+              </span>
+            ))}
           </p>
           <p>
-            Need more time? Extend to 4 weeks: <span className="text-foreground font-medium">Studio $224</span> · <span className="text-foreground font-medium">2BR $344</span> · <span className="text-foreground font-medium">3BR $449</span> · <span className="text-foreground font-medium">4-5BR $599–$749</span>
+            Each extra week:{" "}
+            {PACKAGES.map((pkg, i) => (
+              <span key={pkg.name}>
+                {i > 0 && " · "}
+                <span className="text-foreground font-medium">{pkg.name} ${pkg.extraWeekPrice}</span>
+              </span>
+            ))}
+          </p>
+          <p>
+            Need more totes? Add extras at <span className="text-[#DAA520] font-semibold">${EXTRA_TOTE_PRICE}/tote</span>. XL: <span className="text-[#DAA520] font-semibold">${XL_OVER_60_TOTE_PRICE} per tote over 60</span>.
+          </p>
+          <p>
+            Lost or unreturned totes: <span className="text-foreground font-medium">${LOST_TOTE_FEE} each</span>.
+          </p>
+          <p>
+            {REALTOR_DECLUTTER.name}: <span className="text-foreground font-medium">{REALTOR_DECLUTTER.totes} totes for {REALTOR_DECLUTTER.weeks} weeks, ${REALTOR_DECLUTTER.price}</span>.
           </p>
         </div>
       </div>
