@@ -28,8 +28,8 @@ export default function Footer() {
                 </a>
               </p>
               <p>
-                <a href="tel:+18085550000" className="hover:text-foreground transition-colors" data-testid="footer-phone">
-                  (808) 555-0000
+                <a href="tel:+18084451444" className="hover:text-foreground transition-colors" data-testid="footer-phone">
+                  (808) 445-1444
                 </a>
               </p>
               <p>Oahu, Hawaii</p>
