@@ -1,7 +1,6 @@
 import {
   PACKAGES,
   EXTRA_TOTE_PRICE,
-  XL_OVER_60_TOTE_PRICE,
   LOST_TOTE_FEE,
 } from "@shared/pricing";
 import {
@@ -33,7 +32,7 @@ const faqs = [
   {
     question: "How much does a rental cost?",
     answer:
-      `Two-week rentals: ${list((p) => p.price)}. Extra totes are $${EXTRA_TOTE_PRICE} each (XL: $${XL_OVER_60_TOTE_PRICE} per tote over 60). Every package includes a dolly plus delivery and pickup.`,
+      `Two-week rentals: ${list((p) => p.price)}. Extra totes are $${EXTRA_TOTE_PRICE} each, including each XL tote over 60. Every package includes a dolly plus delivery and pickup.`,
   },
   {
     question: "What if I need more time?",

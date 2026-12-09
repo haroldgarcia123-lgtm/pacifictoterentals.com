@@ -40,10 +40,8 @@ export const PACKAGES: RentalPackage[] = [
   },
 ];
 
-/** Extra totes beyond the package, for Small/Medium/Large. */
-export const EXTRA_TOTE_PRICE = 6;
-/** XL: price per tote over the 60 included. */
-export const XL_OVER_60_TOTE_PRICE = 8;
+/** Price for each extra tote on every package, including each XL tote over 60. */
+export const EXTRA_TOTE_PRICE = 8;
 export const LOST_TOTE_FEE = 25;
 
 /** Existing add-on not covered by the package menu; price unchanged. */
@@ -51,10 +49,6 @@ export const VACUUM_SEAL_BAGS_PRICE = 39;
 
 export function findPackage(name: string): RentalPackage | undefined {
   return PACKAGES.find((p) => p.name === name);
-}
-
-export function extraTotePrice(packageName: string): number {
-  return packageName === "XL" ? XL_OVER_60_TOTE_PRICE : EXTRA_TOTE_PRICE;
 }
 
 export interface OrderPricingInput {
@@ -74,7 +68,7 @@ export function calculateOrderTotal(input: OrderPricingInput): number | null {
   const pkg = findPackage(input.packageName);
   if (!pkg) return null;
   let total = pkg.price;
-  total += (input.extraTotes ?? 0) * extraTotePrice(pkg.name);
+  total += (input.extraTotes ?? 0) * EXTRA_TOTE_PRICE;
   if (input.vacuumSealBags) total += VACUUM_SEAL_BAGS_PRICE;
   return total;
 }

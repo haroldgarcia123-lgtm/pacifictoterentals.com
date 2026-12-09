@@ -2,7 +2,6 @@ import type { PackageSelection } from "@/pages/home";
 import {
   PACKAGES,
   EXTRA_TOTE_PRICE,
-  XL_OVER_60_TOTE_PRICE,
   LOST_TOTE_FEE,
 } from "@shared/pricing";
 import { Check } from "lucide-react";
@@ -109,7 +108,7 @@ export default function PricingSection({ selectedPackage, onSelectPackage }: Pro
 
         <div className="text-center text-sm text-muted-foreground mt-8 space-y-1">
           <p>
-            Need more totes? Add extras at <span className="text-[#DAA520] font-semibold">${EXTRA_TOTE_PRICE}/tote</span>. XL: <span className="text-[#DAA520] font-semibold">${XL_OVER_60_TOTE_PRICE} per tote over 60</span>.
+            Need more totes? Add extras at <span className="text-[#DAA520] font-semibold">${EXTRA_TOTE_PRICE}/tote</span>, including each XL tote over 60.
           </p>
           <p>
             Lost or unreturned totes: <span className="text-foreground font-medium">${LOST_TOTE_FEE} each</span>.
