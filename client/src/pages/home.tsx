@@ -18,7 +18,6 @@ export interface PackageSelection {
 export default function HomePage() {
   const [selectedPackage, setSelectedPackage] = useState<PackageSelection | null>(null);
   const [vacuumSealBags, setVacuumSealBags] = useState(false);
-  const [extendedRental, setExtendedRental] = useState(false);
 
   const handleSelectPackage = useCallback((pkg: PackageSelection) => {
     setSelectedPackage(pkg);
@@ -46,13 +45,10 @@ export default function HomePage() {
         selectedPackage={selectedPackage}
         vacuumSealBags={vacuumSealBags}
         setVacuumSealBags={setVacuumSealBags}
-        extendedRental={extendedRental}
-        setExtendedRental={setExtendedRental}
       />
       <BookingForm
         selectedPackage={selectedPackage}
         vacuumSealBags={vacuumSealBags}
-        extendedRental={extendedRental}
       />
       <ServiceArea />
       <FAQSection />

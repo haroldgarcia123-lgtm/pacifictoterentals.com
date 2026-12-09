@@ -5,15 +5,14 @@ import { useToast } from "@/hooks/use-toast";
 import type { PackageSelection } from "@/pages/home";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import type { Order } from "@shared/schema";
-import { extendedRentalSurcharge, VACUUM_SEAL_BAGS_PRICE } from "@shared/pricing";
+import { BASE_RENTAL_WEEKS, VACUUM_SEAL_BAGS_PRICE } from "@shared/pricing";
 
 interface Props {
   selectedPackage: PackageSelection | null;
   vacuumSealBags: boolean;
-  extendedRental: boolean;
 }
 
-export default function BookingForm({ selectedPackage, vacuumSealBags, extendedRental }: Props) {
+export default function BookingForm({ selectedPackage, vacuumSealBags }: Props) {
   const { toast } = useToast();
   const [formData, setFormData] = useState({
     fullName: "",
@@ -30,9 +29,8 @@ export default function BookingForm({ selectedPackage, vacuumSealBags, extendedR
   const handleDeliveryDateChange = (date: string) => {
     setFormData((prev) => {
       const delivery = new Date(date);
-      const weeks = extendedRental ? 4 : 2;
       const pickup = new Date(delivery);
-      pickup.setDate(pickup.getDate() + weeks * 7);
+      pickup.setDate(pickup.getDate() + BASE_RENTAL_WEEKS * 7);
       return {
         ...prev,
         deliveryDate: date,
@@ -41,12 +39,8 @@ export default function BookingForm({ selectedPackage, vacuumSealBags, extendedR
     });
   };
 
-  // Calculate total
+  // Calculate total. Rentals are two weeks; length does not change the price.
   let totalPrice = selectedPackage?.price ?? 0;
-  if (extendedRental && selectedPackage) {
-    // 2 extra weeks at the package's approved extra-week rate
-    totalPrice += extendedRentalSurcharge(selectedPackage.name);
-  }
   if (vacuumSealBags) totalPrice += VACUUM_SEAL_BAGS_PRICE;
 
   const mutation = useMutation({
@@ -63,7 +57,7 @@ export default function BookingForm({ selectedPackage, vacuumSealBags, extendedR
         packagePrice: selectedPackage.price,
         toteCount: selectedPackage.totes,
         extraTotes: 0,
-        rentalWeeks: extendedRental ? 4 : 2,
+        rentalWeeks: BASE_RENTAL_WEEKS,
         vacuumSealBags: vacuumSealBags ? 1 : 0,
         orderNotes: formData.orderNotes || null,
         totalPrice,
@@ -295,7 +289,7 @@ export default function BookingForm({ selectedPackage, vacuumSealBags, extendedR
                 data-testid="input-pickup-date"
               />
               <p className="text-xs text-muted-foreground mt-1">
-                Auto-set to {extendedRental ? "4" : "2"} weeks after delivery
+                Auto-set to {BASE_RENTAL_WEEKS} weeks after delivery
               </p>
             </div>
           </div>

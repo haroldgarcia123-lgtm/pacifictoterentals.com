@@ -4,7 +4,7 @@ import { execSync } from "child_process";
 import { storage } from "./storage";
 import { insertOrderSchema } from "@shared/schema";
 import type { Order } from "@shared/schema";
-import { calculateOrderTotal, findPackage } from "@shared/pricing";
+import { BASE_RENTAL_WEEKS, calculateOrderTotal, findPackage } from "@shared/pricing";
 
 function sendOrderNotification(order: Order) {
   try {
@@ -61,7 +61,8 @@ export async function registerRoutes(server: Server, app: Express) {
       if (!parsed.success) {
         return res.status(400).json({ error: "Invalid order data", details: parsed.error.issues });
       }
-      // Compute the total from the approved menu rather than trusting the client's total.
+      // Compute the total from the two-week menu rather than trusting the client's total.
+      // rentalWeeks is still accepted so existing order payloads keep working, and ignored.
       const data = { ...parsed.data };
       const menuTotal = calculateOrderTotal(data);
       const menuPackage = findPackage(data.packageName);
@@ -73,6 +74,7 @@ export async function registerRoutes(server: Server, app: Express) {
         }
         data.totalPrice = menuTotal;
         data.packagePrice = menuPackage.price;
+        data.rentalWeeks = BASE_RENTAL_WEEKS;
       } else {
         return res.status(400).json({
           error: `Unknown package "${data.packageName}". Please choose a package from the current menu.`,

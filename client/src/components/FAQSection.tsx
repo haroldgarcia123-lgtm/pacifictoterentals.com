@@ -3,7 +3,6 @@ import {
   EXTRA_TOTE_PRICE,
   XL_OVER_60_TOTE_PRICE,
   LOST_TOTE_FEE,
-  REALTOR_DECLUTTER,
 } from "@shared/pricing";
 import {
   Accordion,
@@ -34,22 +33,17 @@ const faqs = [
   {
     question: "How much does a rental cost?",
     answer:
-      `Two-week rentals: ${list((p) => p.price)}. One-week rentals: ${list((p) => p.oneWeekPrice)}. Extra totes are $${EXTRA_TOTE_PRICE} each (XL: $${XL_OVER_60_TOTE_PRICE} per tote over 60). Every package includes a dolly plus delivery and pickup.`,
+      `Two-week rentals: ${list((p) => p.price)}. Extra totes are $${EXTRA_TOTE_PRICE} each (XL: $${XL_OVER_60_TOTE_PRICE} per tote over 60). Every package includes a dolly plus delivery and pickup.`,
   },
   {
     question: "What if I need more time?",
     answer:
-      `You can add extra weeks to your rental — ${list((p) => p.extraWeekPrice)} per extra week. Select the extended rental add-on when booking, or contact us during your rental period.`,
+      "You can contact us during your rental period to arrange more time.",
   },
   {
     question: "What if a tote is lost or not returned?",
     answer:
       `Lost or unreturned totes are $${LOST_TOTE_FEE} each.`,
-  },
-  {
-    question: "Do you have a package for realtors?",
-    answer:
-      `${REALTOR_DECLUTTER.name}: ${REALTOR_DECLUTTER.totes} totes for ${REALTOR_DECLUTTER.weeks} weeks, $${REALTOR_DECLUTTER.price}.`,
   },
   {
     question: "What areas do you deliver to?",

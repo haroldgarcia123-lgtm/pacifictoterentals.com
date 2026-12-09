@@ -4,7 +4,6 @@ import {
   EXTRA_TOTE_PRICE,
   XL_OVER_60_TOTE_PRICE,
   LOST_TOTE_FEE,
-  REALTOR_DECLUTTER,
 } from "@shared/pricing";
 import { Check } from "lucide-react";
 
@@ -110,31 +109,10 @@ export default function PricingSection({ selectedPackage, onSelectPackage }: Pro
 
         <div className="text-center text-sm text-muted-foreground mt-8 space-y-1">
           <p>
-            One-week rental:{" "}
-            {PACKAGES.map((pkg, i) => (
-              <span key={pkg.name}>
-                {i > 0 && " · "}
-                <span className="text-foreground font-medium">{pkg.name} ${pkg.oneWeekPrice}</span>
-              </span>
-            ))}
-          </p>
-          <p>
-            Each extra week:{" "}
-            {PACKAGES.map((pkg, i) => (
-              <span key={pkg.name}>
-                {i > 0 && " · "}
-                <span className="text-foreground font-medium">{pkg.name} ${pkg.extraWeekPrice}</span>
-              </span>
-            ))}
-          </p>
-          <p>
             Need more totes? Add extras at <span className="text-[#DAA520] font-semibold">${EXTRA_TOTE_PRICE}/tote</span>. XL: <span className="text-[#DAA520] font-semibold">${XL_OVER_60_TOTE_PRICE} per tote over 60</span>.
           </p>
           <p>
             Lost or unreturned totes: <span className="text-foreground font-medium">${LOST_TOTE_FEE} each</span>.
-          </p>
-          <p>
-            {REALTOR_DECLUTTER.name}: <span className="text-foreground font-medium">{REALTOR_DECLUTTER.totes} totes for {REALTOR_DECLUTTER.weeks} weeks, ${REALTOR_DECLUTTER.price}</span>.
           </p>
         </div>
       </div>

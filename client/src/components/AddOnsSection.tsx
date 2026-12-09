@@ -1,37 +1,24 @@
 import type { PackageSelection } from "@/pages/home";
-import { Droplets, Calendar } from "lucide-react";
-import {
-  extendedRentalSurcharge,
-  findPackage,
-  VACUUM_SEAL_BAGS_PRICE,
-} from "@shared/pricing";
+import { Droplets } from "lucide-react";
+import { VACUUM_SEAL_BAGS_PRICE } from "@shared/pricing";
 
 interface Props {
   selectedPackage: PackageSelection | null;
   vacuumSealBags: boolean;
   setVacuumSealBags: (v: boolean) => void;
-  extendedRental: boolean;
-  setExtendedRental: (v: boolean) => void;
 }
 
 export default function AddOnsSection({
   selectedPackage,
   vacuumSealBags,
   setVacuumSealBags,
-  extendedRental,
-  setExtendedRental,
 }: Props) {
-  // 2 extra weeks at the package's approved extra-week rate
-  const extendedPrice = selectedPackage ? extendedRentalSurcharge(selectedPackage.name) : 0;
-  const extraWeekPrice = selectedPackage ? findPackage(selectedPackage.name)?.extraWeekPrice : undefined;
-
   const scrollToBooking = () => {
     document.getElementById("booking")?.scrollIntoView({ behavior: "smooth" });
   };
 
   // Calculate total
   let total = selectedPackage?.price ?? 0;
-  if (extendedRental && selectedPackage) total += extendedPrice;
   if (vacuumSealBags) total += VACUUM_SEAL_BAGS_PRICE;
 
   return (
@@ -92,44 +79,6 @@ export default function AddOnsSection({
               </div>
             </label>
 
-            {/* Extended Rental */}
-            <label
-              className={`flex items-start gap-4 p-5 rounded-xl border-2 cursor-pointer transition-all ${
-                extendedRental ? "border-[#DAA520] bg-[#DAA520]/5" : "border-border hover:border-muted-foreground/30"
-              }`}
-              data-testid="addon-extended-rental"
-            >
-              <input
-                type="checkbox"
-                checked={extendedRental}
-                onChange={(e) => setExtendedRental(e.target.checked)}
-                className="sr-only"
-              />
-              <div className={`w-12 h-12 rounded-lg flex items-center justify-center flex-shrink-0 ${
-                extendedRental ? "bg-[#DAA520]/20" : "bg-muted"
-              }`}>
-                <Calendar className={`w-6 h-6 ${extendedRental ? "text-[#DAA520]" : "text-muted-foreground"}`} />
-              </div>
-              <div className="flex-1">
-                <div className="flex items-center justify-between">
-                  <h3 className="font-semibold">Extended Rental (4 weeks)</h3>
-                  <span className="font-display text-lg text-[#DAA520]">+${extendedPrice}</span>
-                </div>
-                <p className="text-sm text-muted-foreground mt-1">
-                  Add 2 extra weeks{extraWeekPrice ? ` at $${extraWeekPrice} per extra week` : ""}
-                </p>
-              </div>
-              <div className={`w-6 h-6 rounded border-2 flex items-center justify-center flex-shrink-0 mt-1 ${
-                extendedRental ? "border-[#DAA520] bg-[#DAA520]" : "border-muted-foreground/30"
-              }`}>
-                {extendedRental && (
-                  <svg viewBox="0 0 24 24" fill="none" stroke="black" strokeWidth="3" className="w-4 h-4">
-                    <path d="M20 6L9 17l-5-5" />
-                  </svg>
-                )}
-              </div>
-            </label>
-
             {/* Order summary */}
             <div className="mt-8 p-6 rounded-xl bg-card border border-border">
               <h3 className="font-display text-lg mb-4">Order Summary</h3>
@@ -142,12 +91,6 @@ export default function AddOnsSection({
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Vacuum-Seal Bag Pack</span>
                     <span>${VACUUM_SEAL_BAGS_PRICE}</span>
-                  </div>
-                )}
-                {extendedRental && (
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Extended Rental (+2 weeks)</span>
-                    <span>+${extendedPrice}</span>
                   </div>
                 )}
                 <div className="border-t border-border pt-2 mt-2 flex justify-between font-semibold text-base">
