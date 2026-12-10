@@ -1,60 +1,30 @@
 import type { Express } from "express";
 import type { Server } from "http";
-import { execSync } from "child_process";
 import { storage } from "./storage";
 import { insertOrderSchema } from "@shared/schema";
-import type { Order } from "@shared/schema";
 import { BASE_RENTAL_WEEKS, calculateOrderTotal, findPackage } from "@shared/pricing";
+import { requireAdmin } from "./adminAuth";
+import { sendOrderNotification } from "./orderAlert";
 
-function sendOrderNotification(order: Order) {
-  try {
-    const body = [
-      `NEW ORDER #${order.id} - Pacific Tote Co.`,
-      ``,
-      `Customer: ${order.fullName}`,
-      `Phone: ${order.phone}`,
-      `Email: ${order.email}`,
-      ``,
-      `Package: ${order.packageName}`,
-      `Totes: ${order.toteCount}${order.extraTotes ? ` + ${order.extraTotes} extra` : ''}`,
-      `Rental: ${order.rentalWeeks} weeks`,
-      `Vacuum Seal Bags: ${order.vacuumSealBags ? 'Yes' : 'No'}`,
-      ``,
-      `Delivery Address: ${order.deliveryAddress}`,
-      `Delivery Date: ${order.deliveryDate}`,
-      `Pickup Date: ${order.pickupDate}`,
-      ``,
-      `Total: $${order.totalPrice.toFixed(2)}`,
-      `${order.orderNotes ? `\nNotes: ${order.orderNotes}` : ''}`,
-      ``,
-      `---`,
-      `Placed: ${order.createdAt}`,
-    ].join('\n');
+const ORDER_STATUSES = ["pending", "confirmed", "cancelled", "completed"] as const;
 
-    const params = JSON.stringify({
-      source_id: "gcal",
-      tool_name: "send_email",
-      arguments: {
-        action: {
-          action: "send",
-          to: ["haroldgarcia123@gmail.com"],
-          cc: [],
-          bcc: [],
-          subject: `New Order #${order.id}: ${order.packageName} - ${order.fullName}`,
-          body: body,
-          in_reply_to: null,
-        },
-      },
-    });
-    execSync(`external-tool call '${params.replace(/'/g, "'\\''")}'`);
-    console.log(`Email notification sent for order #${order.id}`);
-  } catch (err) {
-    console.error("Failed to send email notification:", err);
-  }
+type OrderStatus = (typeof ORDER_STATUSES)[number];
+
+function parseOrderId(value: string | string[] | undefined): number | null {
+  const raw = Array.isArray(value) ? value[0] : value;
+  if (raw === undefined || raw === "") return null;
+  const id = parseInt(raw, 10);
+  if (Number.isNaN(id)) return null;
+  return id;
+}
+
+function isOrderStatus(value: unknown): value is OrderStatus {
+  return typeof value === "string" && (ORDER_STATUSES as readonly string[]).includes(value);
 }
 
 export async function registerRoutes(server: Server, app: Express) {
-  // Create a new order
+  // Create a new order. The booking page reads this response for confirmation.
+  // It does not call the admin read endpoints below.
   app.post("/api/orders", (req, res) => {
     try {
       const parsed = insertOrderSchema.safeParse(req.body);
@@ -81,8 +51,8 @@ export async function registerRoutes(server: Server, app: Express) {
         });
       }
       const order = storage.createOrder(data);
-      // Send email notification (non-blocking)
-      setTimeout(() => sendOrderNotification(order), 100);
+      // Email is best-effort and must not fail or delay the order response.
+      void sendOrderNotification(order);
       return res.status(201).json(order);
     } catch (error) {
       console.error("Error creating order:", error);
@@ -90,8 +60,8 @@ export async function registerRoutes(server: Server, app: Express) {
     }
   });
 
-  // Get all orders
-  app.get("/api/orders", (_req, res) => {
+  // Full order records, including customer contact details. Admin key required.
+  app.get("/api/orders", requireAdmin, (_req, res) => {
     try {
       const allOrders = storage.getOrders();
       return res.json(allOrders);
@@ -100,11 +70,10 @@ export async function registerRoutes(server: Server, app: Express) {
     }
   });
 
-  // Get a specific order
-  app.get("/api/orders/:id", (req, res) => {
+  app.get("/api/orders/:id", requireAdmin, (req, res) => {
     try {
-      const id = parseInt(req.params.id);
-      if (isNaN(id)) {
+      const id = parseOrderId(req.params.id);
+      if (id === null) {
         return res.status(400).json({ error: "Invalid order ID" });
       }
       const order = storage.getOrder(id);
@@ -114,6 +83,47 @@ export async function registerRoutes(server: Server, app: Express) {
       return res.json(order);
     } catch (error) {
       return res.status(500).json({ error: "Failed to fetch order" });
+    }
+  });
+
+  app.patch("/api/orders/:id/status", requireAdmin, (req, res) => {
+    try {
+      const id = parseOrderId(req.params.id);
+      if (id === null) {
+        return res.status(400).json({ error: "Invalid order ID" });
+      }
+      const status =
+        req.body && typeof req.body === "object" ? (req.body as { status?: unknown }).status : undefined;
+      if (!isOrderStatus(status)) {
+        return res.status(400).json({
+          error: "Invalid status. Use pending, confirmed, cancelled, or completed.",
+        });
+      }
+      const order = storage.updateOrderStatus(id, status);
+      if (!order) {
+        return res.status(404).json({ error: "Order not found" });
+      }
+      return res.json(order);
+    } catch (error) {
+      console.error("Error updating order status:", error);
+      return res.status(500).json({ error: "Failed to update order" });
+    }
+  });
+
+  app.delete("/api/orders/:id", requireAdmin, (req, res) => {
+    try {
+      const id = parseOrderId(req.params.id);
+      if (id === null) {
+        return res.status(400).json({ error: "Invalid order ID" });
+      }
+      const deleted = storage.deleteOrder(id);
+      if (!deleted) {
+        return res.status(404).json({ error: "Order not found" });
+      }
+      return res.json({ deleted: true, id });
+    } catch (error) {
+      console.error("Error deleting order:", error);
+      return res.status(500).json({ error: "Failed to delete order" });
     }
   });
 }

@@ -1,3 +1,21 @@
+# Pacific Tote Co.
+
+Order alert email and admin access to orders are documented in [docs/order-alerts-and-admin.md](docs/order-alerts-and-admin.md).
+
+Set these on the Render service:
+
+- `SMTP_USER` — Gmail address that sends new-order alerts
+- `SMTP_PASS` — Gmail app password for that account
+- `ADMIN_API_KEY` — secret required to list, update, or delete orders
+- `ORDER_ALERT_TO` — optional, defaults to `pacifictoteco@gmail.com`
+- `ORDER_ALERT_FROM` — optional, defaults to `SMTP_USER`
+- `SMTP_HOST` — optional, defaults to `smtp.gmail.com`
+- `SMTP_PORT` — optional, defaults to `465`
+
+There is no persistent disk configured for `data.db`. Orders do not survive a Render redeploy. Details, Gmail app-password steps, and the admin endpoints are in the doc linked above.
+
+---
+
 {
     "$schema": "https://ui.shadcn.com/schema.json",
     "style": "new-york",
