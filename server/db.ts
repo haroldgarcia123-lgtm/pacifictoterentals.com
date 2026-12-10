@@ -1,8 +1,13 @@
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import * as schema from "@shared/schema";
+import { ensureDatabaseDirectory, resolveDatabasePath } from "./databasePath";
 
-const sqlite = new Database("./data.db");
+const databasePath = resolveDatabasePath();
+ensureDatabaseDirectory(databasePath);
+console.log(`Using SQLite database at ${databasePath}`);
+
+const sqlite = new Database(databasePath);
 sqlite.pragma("journal_mode = WAL");
 
 export const db = drizzle(sqlite, { schema });
