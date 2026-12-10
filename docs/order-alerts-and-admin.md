@@ -15,14 +15,16 @@ Set these on the Render web service. Do not commit them and do not put `ADMIN_AP
 | `ORDER_ALERT_TO` | No | `pacifictoteco@gmail.com` |
 | `ORDER_ALERT_FROM` | No | `SMTP_USER` |
 | `ADMIN_API_KEY` | Yes, to read or manage orders | none. Routes stay closed. |
+| `DATABASE_PATH` | Yes, once the persistent disk is mounted | `./data.db` |
 
-Harold needs these three set before alerts and admin access work:
+Set these on Render:
 
-- `SMTP_USER` — the Gmail address that sends the alert
+- `SMTP_USER` — `pacifictoteco@gmail.com`. This is the Gmail account that sends the alert, and it needs the app password below.
 - `SMTP_PASS` — that account's app password
 - `ADMIN_API_KEY` — a long random secret, for example the output of `openssl rand -hex 32`
+- `DATABASE_PATH` — `/var/data/data.db`
 
-Leave the others unset unless you want a different inbox, sender, host, or port. The alert recipient is only `ORDER_ALERT_TO`. It is not hardcoded.
+`ORDER_ALERT_TO` stays at its default, `pacifictoteco@gmail.com`. Set it only if alerts should go to a different inbox. `ORDER_ALERT_FROM` defaults to `SMTP_USER`. Leave `SMTP_HOST` and `SMTP_PORT` unset unless you are not using Gmail on port 465.
 
 If `SMTP_USER` or `SMTP_PASS` is missing, the server logs a warning and still saves the order. If Gmail rejects the message, the server logs the error and the customer's order request still succeeds.
 
@@ -32,7 +34,7 @@ If `ADMIN_API_KEY` is missing, `GET`, `PATCH`, and `DELETE` on `/api/orders` ret
 
 ## Gmail app password
 
-1. Use the Google account that will send the mail. That address is `SMTP_USER`. `ORDER_ALERT_FROM` should be that same address, or a "Send mail as" alias on that account. Gmail rejects a From address the account is not allowed to use.
+1. Use `pacifictoteco@gmail.com` as the sending account. That address is `SMTP_USER`. `ORDER_ALERT_FROM` defaults to it. Gmail rejects a From address the account is not allowed to use.
 2. Turn on 2-Step Verification: <https://myaccount.google.com/signinoptions/two-step-verification>
 3. Create an app password: <https://myaccount.google.com/apppasswords>
    - If that page is unavailable, 2-Step Verification is off, or a Google Workspace admin has disabled app passwords.
@@ -42,9 +44,16 @@ If `ADMIN_API_KEY` is missing, `GET`, `PATCH`, and `DELETE` on `/api/orders` ret
 ## Render
 
 1. Open the Render dashboard and select the web service for this site.
-2. Go to **Environment**.
-3. Add `SMTP_USER`, `SMTP_PASS`, and `ADMIN_API_KEY`. Add `ORDER_ALERT_TO` only if the inbox should not be `pacifictoteco@gmail.com`.
-4. Save. Render redeploys.
+2. Add a **Persistent Disk** (a paid add-on). Set the mount path to `/var/data`. 1 GB is enough for this SQLite file. This repo has no `render.yaml`, so the disk is created in the dashboard.
+3. Go to **Environment** and set:
+   - `SMTP_USER` = `pacifictoteco@gmail.com`
+   - `SMTP_PASS` = the app password for that account
+   - `ADMIN_API_KEY` = the long random secret
+   - `DATABASE_PATH` = `/var/data/data.db`
+4. Leave `ORDER_ALERT_TO` unset so it stays `pacifictoteco@gmail.com`.
+5. Save. Render redeploys. On boot the server logs `Using SQLite database at /var/data/data.db`.
+
+Attach the disk before the deploy that sets `DATABASE_PATH`. Orders already sitting in the old `./data.db` on the instance are not copied for you. Record anything you still need before that deploy. The first boot on the new disk starts with an empty database file, which the app creates if the parent folder is missing.
 
 After a new order, the logs should say `Email notification sent for order #…`. If SMTP is unset, they say `Order alert email skipped`. A Gmail login failure is logged as `Failed to send email notification` and the order is still stored.
 
@@ -88,17 +97,16 @@ curl -X DELETE \
 
 Treat `ADMIN_API_KEY` like a password. Anyone who has it can read every customer's phone, email, and address, and can delete orders.
 
+API request logs record the order id and package name. They do not include the customer's name, phone, email, address, or notes.
+
 ## Will orders survive a redeploy?
 
-No. Not with the current setup.
+Yes, after the Render disk and `DATABASE_PATH` are both in place.
 
-- There is no `render.yaml`, Dockerfile, or other config in this repo that mounts a Render persistent disk.
-- SQLite is always `./data.db` in the service working directory (`server/db.ts`). There is no environment variable that points it somewhere else.
-- Render web service disks are ephemeral. A deploy replaces the instance and drops files written at runtime.
-- `data.db` is not in git. `data.db-wal` and `data.db-shm` are committed, but those sidecar files do not restore orders into a new empty database.
+- Add a paid Render Persistent Disk mounted at `/var/data`.
+- Set `DATABASE_PATH=/var/data/data.db`.
+- The server creates the parent directory if it is missing, then opens that file (`server/db.ts`).
 
-Orders that exist only on the running Render instance, including a test order, are gone the next time Render deploys or replaces that instance. The alert email is the copy that survives.
+If `DATABASE_PATH` is unset, the file stays `./data.db` on the instance's ephemeral filesystem and the next deploy drops it. `data.db` is not in git. The committed `data.db-wal` and `data.db-shm` files do not restore orders into a new database.
 
-This repo cannot see the Render dashboard. A disk added only in the dashboard would still be unused, because the app never writes to a mount path. It always writes `./data.db`.
-
-A durable database means a paid Render disk (or another database), mounted for example at `/var/data`, and a code change so SQLite uses `/var/data/data.db`. This change does not add that disk.
+The disk itself is not declared in this repo. It has to be added on the Render service. A disk mounted at `/var/data` does nothing until `DATABASE_PATH` points at a file on that mount.
